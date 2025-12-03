@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lebon Seam (LBS) - Trade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0B0E11;
+            color: #EAECEF;
+        }
+
+        .header {
+            background: #1E2329;
+            padding: 12px 24px;
+            border-bottom: 1px solid #2B3139;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #F0B90B;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1px;
+            background: #2B3139;
+            height: calc(100vh - 60px);
+        }
+
+        .main-content {
+            background: #0B0E11;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coin-header {
+            padding: 20px 24px;
+            background: #1E2329;
+            border-bottom: 1px solid #2B3139;
+        }
+
+        .coin-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .coin-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            overflow: hidden;
+         
+        }
+
+        .coin-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .coin-name {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .coin-symbol {
+            color: #848E9C;
+            font-size: 14px;
+        }
+
+        .price-info {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+        }
+
+        .current-price {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0ECB81;
+        }
+
+        .price-change {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .positive {
+            background: rgba(14, 203, 129, 0.1);
+            color: #0ECB81;
+        }
+
+        .negative {
+            background: rgba(246, 70, 93, 0.1);
+            color: #F6465D;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            padding: 16px 24px;
+            background: #1E2329;
+            border-bottom: 1px solid #2B3139;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            color: #848E9C;
+            font-size: 12px;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .chart-container {
+            flex: 1;
+            padding: 24px;
+            position: relative;
+        }
+
+        .chart-canvas {
+            width: 100%;
+            height: 100%;
+            background: #1E2329;
+            border-radius: 4px;
+        }
+
+        .sidebar {
+            background: #1E2329;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #2B3139;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            color: #848E9C;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: #EAECEF;
+            border-bottom-color: #F0B90B;
+        }
+
+        .order-form {
+            padding: 24px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            color: #848E9C;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            background: #2B3139;
+            border: 1px solid #2B3139;
+            border-radius: 4px;
+            padding: 12px;
+            color: #EAECEF;
+            font-size: 14px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #F0B90B;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #848E9C;
+            font-size: 14px;
+        }
+
+        .slider {
+            width: 100%;
+            margin: 16px 0;
+        }
+
+        .buy-btn, .sell-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .buy-btn {
+            background: #0ECB81;
+            color: white;
+        }
+
+        .sell-btn {
+            background: #F6465D;
+            color: white;
+        }
+
+        .description {
+            padding: 24px;
+            background: #1E2329;
+            margin: 0 24px 24px;
+            border-radius: 4px;
+        }
+
+        .description h3 {
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .description p {
+            color: #848E9C;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .ticker {
+            position: absolute;
+            top: 10px;
+            right: 24px;
+            background: rgba(14, 203, 129, 0.1);
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0ECB81;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">67 Trading</div>
+        <div style="color: #848E9C; font-size: 14px;">Spot Trading</div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="coin-header">
+                <div class="coin-title">
+                    <div class="coin-logo">
+                        <img src="Leboncoin-removebg-preview.png" alt="LBS Logo" id="coinLogoImg">
+                        
+                    </div>
+                    <div>
+                        <span class="coin-name">Lebon Seam</span>
+                        <span class="coin-symbol">LBS/USDT</span>
+                    </div>
+                </div>
+                <div class="price-info">
+                    <div class="current-price" id="currentPrice">$0.4523</div>
+                    <div class="price-change positive" id="priceChange">+12.34%</div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-label">24h Change</span>
+                    <span class="stat-value" style="color: #0ECB81;" id="change24h">+0.0498</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">24h High</span>
+                    <span class="stat-value" id="high24h">$0.4789</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">24h Low</span>
+                    <span class="stat-value" id="low24h">$0.3856</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">24h Volume(LBS)</span>
+                    <span class="stat-value" id="volume24h">8,234,567.23</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="chart" class="chart-canvas"></canvas>
+                <div class="ticker" id="ticker">$0.4523</div>
+            </div>
+
+            <div class="description">
+                <h3>About Lebon Seam (LBS)</h3>
+                <p>Lebon seam Coin is a high tech block chain utility that utilizes 67 seam technology and r/overwatchhentai crptography to fully encrypt and carryout lebonseam transaction on the 67 block chain</p>
+                <p>The Lebon Seam protocol utilizes a unique Proof-of-Seam consensus mechanism, ensuring fast transaction speeds of up to 50,000 TPS while maintaining environmental sustainability. With a total supply capped at 100 million tokens, LBS features a deflationary model with quarterly burns.</p>
+                <p><strong>Key Features:</strong> Smart contract compatibility, DeFi integration, NFT marketplace support, staking rewards up to 15% APY, multi-chain bridge functionality.</p>
+                 <p><strong>Lebron James and/or the lebon seam company will not be held liable if your seam explodes while using the 67 block chain or trading lebon seam coin in any manner</p>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="tabs">
+                <div class="tab active">Buy</div>
+                <div class="tab">Sell</div>
+            </div>
+            <div class="order-form">
+                <div class="input-group">
+                    <label class="input-label">Available Balance</label>
+                    <div style="color: #EAECEF; font-size: 14px;">0.00 USDT</div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Price</label>
+                    <div class="input-wrapper">
+                        <input type="text" class="input-field" value="0.4523" id="buyPrice">
+                        <span class="input-suffix">USDT</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Amount</label>
+                    <div class="input-wrapper">
+                        <input type="text" class="input-field" placeholder="0.00">
+                        <span class="input-suffix">LBS</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="range" class="slider" min="0" max="100" value="0">
+                    <div style="display: flex; justify-content: space-between; color: #848E9C; font-size: 12px; margin-top: 8px;">
+                        <span>0%</span>
+                        <span>25%</span>
+                        <span>50%</span>
+                        <span>75%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Total</label>
+                    <div class="input-wrapper">
+                        <input type="text" class="input-field" placeholder="0.00">
+                        <span class="input-suffix">USDT</span>
+                    </div>
+                </div>
+
+                <button class="buy-btn">Buy LBS</button>
+                <button class="sell-btn">Sell LBS</button>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #2B3139;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: #848E9C; font-size: 12px;">Transaction Fee</span>
+                        <span style="font-size: 12px;">0.1%</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #848E9C; font-size: 12px;">Est. Network Fee</span>
+                        <span style="font-size: 12px;">~$0.23</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Logo image setup - just add your image URL here
+        const logoImg = document.getElementById('coinLogoImg');
+        const logoText = document.getElementById('coinLogoText');
+        const imageUrl = ''; // ADD YOUR IMAGE URL HERE
+        
+        if (imageUrl) {
+            logoImg.src = imageUrl;
+            logoImg.style.display = 'block';
+            logoText.style.display = 'none';
+        }
+
+        const canvas = document.getElementById('chart');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let basePrice = 0.4523;
+        let prices = [];
+        let maxPoints = 100;
+        
+        for (let i = 0; i < maxPoints; i++) {
+            prices.push(basePrice + (Math.random() - 0.5) * 0.05);
+        }
+
+        function updatePrice() {
+            const change = (Math.random() - 0.5) * 0.008;
+            basePrice += change;
+            basePrice = Math.max(0.35, Math.min(0.55, basePrice));
+            
+            prices.push(basePrice);
+            if (prices.length > maxPoints) prices.shift();
+            
+            document.getElementById('currentPrice').textContent = '$' + basePrice.toFixed(4);
+            document.getElementById('ticker').textContent = '$' + basePrice.toFixed(4);
+            document.getElementById('buyPrice').value = basePrice.toFixed(4);
+            
+            const changePercent = ((basePrice - 0.4025) / 0.4025 * 100);
+            const changeEl = document.getElementById('priceChange');
+            changeEl.textContent = (changePercent >= 0 ? '+' : '') + changePercent.toFixed(2) + '%';
+            changeEl.className = 'price-change ' + (changePercent >= 0 ? 'positive' : 'negative');
+            
+            document.getElementById('ticker').className = 'ticker';
+            document.getElementById('ticker').style.background = changePercent >= 0 ? 
+                'rgba(14, 203, 129, 0.1)' : 'rgba(246, 70, 93, 0.1)';
+            document.getElementById('ticker').style.color = changePercent >= 0 ? '#0ECB81' : '#F6465D';
+        }
+
+        function drawChart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            
+            const minPrice = Math.min(...prices);
+            const maxPrice = Math.max(...prices);
+            const priceRange = maxPrice - minPrice || 0.01;
+            
+            ctx.strokeStyle = '#2B3139';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.width - padding, y);
+                ctx.stroke();
+            }
+            
+            ctx.beginPath();
+            ctx.lineWidth = 2;
+            
+            const gradient = ctx.createLinearGradient(0, 0, chartWidth, 0);
+            
+            for (let i = 0; i < prices.length; i++) {
+                const x = padding + (chartWidth / (maxPoints - 1)) * i;
+                const y = padding + chartHeight - ((prices[i] - minPrice) / priceRange) * chartHeight;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+                
+                const priceChange = i > 0 ? prices[i] - prices[i - 1] : 0;
+                if (priceChange >= 0) {
+                    gradient.addColorStop(i / prices.length, '#0ECB81');
+                } else {
+                    gradient.addColorStop(i / prices.length, '#F6465D');
+                }
+            }
+            
+            ctx.strokeStyle = gradient;
+            ctx.stroke();
+            
+            const areaGradient = ctx.createLinearGradient(0, padding, 0, canvas.height - padding);
+            areaGradient.addColorStop(0, 'rgba(14, 203, 129, 0.2)');
+            areaGradient.addColorStop(1, 'rgba(14, 203, 129, 0)');
+            
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.closePath();
+            ctx.fillStyle = areaGradient;
+            ctx.fill();
+            
+            ctx.fillStyle = '#848E9C';
+            ctx.font = '11px sans-serif';
+            for (let i = 0; i <= 5; i++) {
+                const price = minPrice + (priceRange / 5) * (5 - i);
+                const y = padding + (chartHeight / 5) * i;
+                ctx.fillText('$' + price.toFixed(4), 5, y + 4);
+            }
+        }
+
+        function animate() {
+            drawChart();
+            requestAnimationFrame(animate);
+        }
+
+        setInterval(updatePrice, 2000);
+        animate();
+
+        setInterval(() => {
+            const high = (basePrice + Math.random() * 0.05).toFixed(4);
+            const low = (basePrice - Math.random() * 0.05).toFixed(4);
+            document.getElementById('high24h').textContent = '$' + high;
+            document.getElementById('low24h').textContent = '$' + low;
+            
+            const volume = (8234567 + Math.random() * 100000).toFixed(2);
+            document.getElementById('volume24h').textContent = volume.toLocaleString();
+        }, 5000);
+    </script>
+</body>
+</html>
